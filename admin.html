@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Sri Lakshmi Fresh Milk</title>
+    <meta name="description" content="Admin panel for managing customers, subscriptions, and orders.">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥛</text></svg>">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+</head>
+
+<body style="background: var(--bg);">
+
+    <!-- Admin Layout -->
+    <div class="admin-layout">
+
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="admin-logo">
+                <span>🥛</span> Admin Panel
+            </div>
+            <nav class="admin-nav">
+                <a href="#" class="active">📊 Dashboard</a>
+                <a href="#">👥 Customers</a>
+                <a href="#">📦 Subscriptions</a>
+                <a href="#">🚛 Deliveries</a>
+                <a href="#">💰 Payments</a>
+                <a href="#">📋 Reports</a>
+                <a href="#">⚙️ Settings</a>
+                <a href="index.html"
+                    style="margin-top: 24px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 20px;">🏠 View
+                    Website</a>
+                <a href="login.html">🚪 Logout</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+
+            <!-- Header -->
+            <div class="admin-header">
+                <div>
+                    <h2>Dashboard</h2>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Welcome back, Admin! Here's today's
+                        overview.</p>
+                </div>
+                <div class="gap-row">
+                    <span style="font-size: 0.85rem; color: var(--text-muted);">📅 Feb 25, 2026</span>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="admin-stats">
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">Total Customers</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-value">6</div>
+                    <div class="stat-label">Active Subscriptions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💰</div>
+                    <div class="stat-value">₹18,600</div>
+                    <div class="stat-label">Monthly Revenue</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">⭐</div>
+                    <div class="stat-value">4.8★</div>
+                    <div class="stat-label">Customer Rating</div>
+                </div>
+            </div>
+
+            <!-- Customer Management -->
+            <div class="admin-card">
+                <div class="flex-between" style="margin-bottom: 20px;">
+                    <h3 style="margin-bottom: 0;">👥 Customer Management</h3>
+                    <button class="btn btn-primary btn-sm" onclick="alert('Add Customer form would open here')">+ Add
+                        Customer</button>
+                </div>
+                <div class="search-bar">
+                    <input type="text" id="adminSearch" placeholder="🔍 Search customers by name, phone, or plan...">
+                </div>
+                <div style="overflow-x: auto;">
+                    <table class="data-table" id="customerTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Customer</th>
+                                <th>Phone</th>
+                                <th>Plan</th>
+                                <th>Product</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Today's Deliveries -->
+            <div class="admin-card" style="margin-top: 24px;">
+                <h3>🚛 Today's Deliveries</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                    <div
+                        style="padding: 20px; background: var(--green-50); border-radius: var(--radius-sm); text-align: center;">
+                        <div style="font-size: 2rem; font-weight: 800; color: var(--primary);">12</div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted);">Morning Deliveries</div>
+                    </div>
+                    <div
+                        style="padding: 20px; background: var(--green-50); border-radius: var(--radius-sm); text-align: center;">
+                        <div style="font-size: 2rem; font-weight: 800; color: var(--primary);">8</div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted);">Evening Deliveries</div>
+                    </div>
+                    <div
+                        style="padding: 20px; background: var(--green-50); border-radius: var(--radius-sm); text-align: center;">
+                        <div style="font-size: 2rem; font-weight: 800; color: var(--primary);">25L</div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted);">Total Milk</div>
+                    </div>
+                    <div
+                        style="padding: 20px; background: var(--green-50); border-radius: var(--radius-sm); text-align: center;">
+                        <div style="font-size: 2rem; font-weight: 800; color: var(--primary);">2</div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted);">Paused</div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/firebase-auth.js"></script>
+    <script src="js/admin.js"></script>
+    <script>
+        // Auth Guard — redirect to login if not authenticated
+        requireAuth().then((user) => {
+            // Show admin info in header
+            const headerDesc = document.querySelector('.admin-header p');
+            if (headerDesc) {
+                headerDesc.textContent = `Welcome back, ${user.displayName || user.email}! Here's today's overview.`;
+            }
+        });
+
+        // Wire up logout link
+        document.querySelectorAll('a[href="login.html"]').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                logoutUser();
+            });
+        });
+    </script>
+</body>
+
+</html>

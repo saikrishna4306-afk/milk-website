@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sri Lakshmi Fresh Milk</title>
+    <meta name="description"
+        content="Login or register for your Sri Lakshmi Fresh Milk customer account to manage subscriptions and deliveries.">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥛</text></svg>">
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <style>
+        .auth-message {
+            padding: 12px 16px;
+            border-radius: var(--radius-sm, 8px);
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+            display: none;
+            font-weight: 500;
+            animation: fadeInMsg 0.3s ease;
+        }
+
+        .auth-message.error {
+            background: #fef2f2;
+            color: #dc2626;
+            border: 1px solid #fca5a5;
+        }
+
+        .auth-message.success {
+            background: #f0fdf4;
+            color: #16a34a;
+            border: 1px solid #86efac;
+        }
+
+        @keyframes fadeInMsg {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .auth-form .btn-primary {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-form .btn-primary.loading {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .auth-form .btn-primary.loading::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #fff;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        @keyframes spin {
+            to {
+                transform: translateY(-50%) rotate(360deg);
+            }
+        }
+
+        .password-hint {
+            font-size: 0.75rem;
+            color: var(--text-muted, #888);
+            margin-top: 4px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="logo"><span>🥛</span> Sri Lakshmi Fresh Milk</a>
+            <div class="nav-links" id="navLinks">
+                <a href="index.html">Home</a>
+                <a href="about.html">About</a>
+                <a href="products.html">Products</a>
+                <a href="plans.html">Plans</a>
+                <a href="contact.html">Contact</a>
+            </div>
+            <div class="nav-right">
+                <button class="lang-toggle" onclick="toggleLanguage()">తెలుగు</button>
+                <button class="hamburger" id="hamburger"
+                    aria-label="Menu"><span></span><span></span><span></span></button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Auth Section -->
+    <div class="auth-page">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="logo-icon">🥛</div>
+                <h2>Welcome Back!</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Login to manage your milk subscription</p>
+            </div>
+
+            <!-- Tabs -->
+            <div class="auth-tabs">
+                <button class="active" onclick="switchAuthTab('login', this)">Login</button>
+                <button onclick="switchAuthTab('register', this)">Register</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="loginForm" class="auth-form" onsubmit="handleLogin(event)">
+                <div id="loginMessage" class="auth-message"></div>
+                <div class="form-group">
+                    <label for="loginEmail">Email Address</label>
+                    <input type="email" id="loginEmail" placeholder="Enter your email" required autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" placeholder="Enter your password" required minlength="6"
+                        autocomplete="current-password">
+                </div>
+                <button type="submit" id="loginBtn" class="btn btn-primary btn-lg">Login →</button>
+                <p style="text-align: center; margin-top: 16px; font-size: 0.85rem; color: var(--text-muted);">
+                    Don't have an account? <a href="#"
+                        onclick="switchAuthTab('register', document.querySelectorAll('.auth-tabs button')[1])"
+                        style="color: var(--primary); font-weight: 600;">Register now</a>
+                </p>
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" class="auth-form" style="display:none;" onsubmit="handleRegister(event)">
+                <div id="registerMessage" class="auth-message"></div>
+                <div class="form-group">
+                    <label for="regName">Full Name</label>
+                    <input type="text" id="regName" placeholder="Enter your full name" required>
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">Email Address</label>
+                    <input type="email" id="regEmail" placeholder="Enter your email" required autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Password</label>
+                    <input type="password" id="regPassword" placeholder="Create a password" required minlength="6"
+                        autocomplete="new-password">
+                    <p class="password-hint">Must be at least 6 characters</p>
+                </div>
+                <div class="form-group">
+                    <label for="regConfirmPassword">Confirm Password</label>
+                    <input type="password" id="regConfirmPassword" placeholder="Confirm your password" required
+                        minlength="6" autocomplete="new-password">
+                </div>
+                <button type="submit" id="registerBtn" class="btn btn-primary btn-lg">Create Account →</button>
+                <p style="text-align: center; margin-top: 16px; font-size: 0.85rem; color: var(--text-muted);">
+                    Already have an account? <a href="#"
+                        onclick="switchAuthTab('login', document.querySelectorAll('.auth-tabs button')[0])"
+                        style="color: var(--primary); font-weight: 600;">Login here</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/firebase-auth.js"></script>
+    <script>
+        // Redirect to dashboard if already logged in
+        redirectIfLoggedIn();
+
+        function switchAuthTab(tab, btn) {
+            document.querySelectorAll('.auth-tabs button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('loginForm').style.display = tab === 'login' ? 'block' : 'none';
+            document.getElementById('registerForm').style.display = tab === 'register' ? 'block' : 'none';
+            document.getElementById('loginMessage').style.display = 'none';
+            document.getElementById('registerMessage').style.display = 'none';
+        }
+
+        // ===== LOGIN HANDLER =====
+        async function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            btn.classList.add('loading');
+            btn.textContent = 'Logging in...';
+
+            const result = await loginUser(email, password);
+
+            if (result.success) {
+                showAuthMessage('loginMessage', '✅ Login successful! Redirecting...', false);
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 1000);
+            } else {
+                showAuthMessage('loginMessage', '❌ ' + result.error, true);
+                btn.classList.remove('loading');
+                btn.textContent = 'Login →';
+            }
+        }
+
+        // ===== REGISTER HANDLER =====
+        async function handleRegister(e) {
+            e.preventDefault();
+            const btn = document.getElementById('registerBtn');
+            const name = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+
+            if (password !== confirmPassword) {
+                showAuthMessage('registerMessage', '❌ Passwords do not match!', true);
+                return;
+            }
+
+            btn.classList.add('loading');
+            btn.textContent = 'Creating account...';
+
+            const result = await registerUser(email, password, name);
+
+            if (result.success) {
+                showAuthMessage('registerMessage', '✅ Account created successfully! Redirecting to dashboard...', false);
+                setTimeout(() => {
+                    window.location.href = 'dashboard.html';
+                }, 1500);
+            } else {
+                showAuthMessage('registerMessage', '❌ ' + result.error, true);
+                btn.classList.remove('loading');
+                btn.textContent = 'Create Account →';
+            }
+        }
+    </script>
+</body>
+
+</html>
